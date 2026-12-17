@@ -242,6 +242,10 @@ function pintarTabla(proveedores) {
 
                 <td>${p.ciudad || ""}</td>
 
+                <td>${p.direccion || ""}</td>
+
+                <td>${p.observaciones || ""}</td>
+
                 <td>
                     ${p.activo
                 ? '<span class="badge active">Activo</span>'

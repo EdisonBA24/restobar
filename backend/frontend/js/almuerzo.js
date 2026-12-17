@@ -2708,6 +2708,180 @@ async function seleccionarMenuCatalogo(itemId) {
 }
 
 
+// =====================================================
+// GENERADOR UNICO DE CONTROLES + / -
+// PARA TODAS LAS CATEGORIAS DEL MENU
+// =====================================================
+
+function crearFilaStepperCategoria(
+    categoria,
+    producto,
+    seleccionados,
+    permitePersonalizar
+) {
+
+    const cantidadSeleccionada = seleccionados.reduce(
+        (total, componente) => {
+
+            if (
+                Number(componente.producto_id) ===
+                Number(producto.producto_id)
+            ) {
+
+                return total + Number(
+                    componente.cantidad || 1
+                );
+
+            }
+
+            return total;
+
+        },
+        0
+    );
+
+    const fila = document.createElement("div");
+
+    fila.className =
+        "catalogo-opcion catalogo-opcion--stepper";
+
+    // =============================================
+    // NOMBRE
+    // =============================================
+
+    const nombre = document.createElement("span");
+
+    nombre.className = "catalogo-opcion-nombre";
+
+    nombre.textContent = producto.producto_nombre;
+
+    // =============================================
+    // CONTENEDOR DEL STEPPER
+    // =============================================
+
+    const stepper = document.createElement("div");
+
+    stepper.className = "catalogo-stepper";
+
+    stepper.setAttribute("role", "group");
+
+    stepper.setAttribute(
+        "aria-label",
+        `Cantidad de ${producto.producto_nombre}`
+    );
+
+    // =============================================
+    // BOTON MENOS
+    // =============================================
+
+    const btnMenos = document.createElement("button");
+
+    btnMenos.type = "button";
+
+    btnMenos.className =
+        "catalogo-stepper-btn catalogo-stepper-minus";
+
+    btnMenos.dataset.stepperAction = "decrement";
+
+    btnMenos.dataset.stepperCategoriaId = categoria.id;
+
+    btnMenos.dataset.stepperProductoId =
+        producto.producto_id;
+
+    btnMenos.textContent = "−";
+
+    btnMenos.disabled =
+        !permitePersonalizar ||
+        cantidadSeleccionada <= 0;
+
+    btnMenos.setAttribute(
+        "aria-label",
+        `Disminuir ${producto.producto_nombre}`
+    );
+
+    // =============================================
+    // CONTADOR
+    // =============================================
+
+    const contador = document.createElement("span");
+
+    contador.className = "catalogo-stepper-value";
+
+    contador.dataset.categoriaId = categoria.id;
+
+    contador.dataset.productoId = producto.producto_id;
+
+    contador.dataset.cantidad = cantidadSeleccionada;
+
+    contador.textContent = cantidadSeleccionada;
+
+    contador.setAttribute("aria-live", "polite");
+
+    // =============================================
+    // BOTON MAS
+    // =============================================
+
+    const btnMas = document.createElement("button");
+
+    btnMas.type = "button";
+
+    btnMas.className =
+        "catalogo-stepper-btn catalogo-stepper-plus";
+
+    btnMas.dataset.stepperAction = "increment";
+
+    btnMas.dataset.stepperCategoriaId = categoria.id;
+
+    btnMas.dataset.stepperProductoId =
+        producto.producto_id;
+
+    btnMas.textContent = "+";
+
+    btnMas.disabled = !permitePersonalizar;
+
+    btnMas.setAttribute(
+        "aria-label",
+        `Aumentar ${producto.producto_nombre}`
+    );
+
+    // =============================================
+    // ARMAR CONTROL
+    // =============================================
+
+    stepper.appendChild(btnMenos);
+
+    stepper.appendChild(contador);
+
+    stepper.appendChild(btnMas);
+
+    fila.appendChild(nombre);
+
+    fila.appendChild(stepper);
+
+    // =============================================
+    // PRECIO ADICIONAL
+    // =============================================
+
+    const adicional = Number(
+        producto.precio_adicional || 0
+    );
+
+    if (adicional > 0) {
+
+        const precioExtra = document.createElement("small");
+
+        precioExtra.textContent =
+            `+ ${formatearMoneda(adicional)} por unidad`;
+
+        fila.appendChild(precioExtra);
+
+    }
+
+    return fila;
+
+}
+
+
 function renderizarCategoriasCatalogoMenu(almuerzo) {
 
     const contenedor = elementosDOM.categoriasCatalogoMenu;
@@ -2815,291 +2989,27 @@ function renderizarCategoriasCatalogoMenu(almuerzo) {
         }
 
         // =============================================
-        // CATEGORÍA CON UNA SOLA SELECCIÓN
+        // TODAS LAS CATEGORIAS UTILIZAN STEPPER + / -
         // =============================================
 
-        if (max === 1) {
+        const lista = document.createElement("div");
 
-            const select = document.createElement("select");
+        lista.className = "catalogo-opciones";
 
-            select.dataset.categoriaId = categoria.id;
+        productos.forEach(producto => {
 
-            select.disabled = !permitePersonalizar;
+            const fila = crearFilaStepperCategoria(
+                categoria,
+                producto,
+                seleccionados,
+                permitePersonalizar
+            );
 
-            const opcionInicial = document.createElement("option");
+            lista.appendChild(fila);
 
-            opcionInicial.value = "";
+        });
 
-            opcionInicial.textContent = minimoReal > 0
-                ? "Seleccione una opción"
-                : "Sin selección";
-
-            select.appendChild(opcionInicial);
-
-            productos.forEach(producto => {
-
-                const opcion = document.createElement("option");
-
-                opcion.value = producto.producto_id;
-
-                const adicional = Number(
-                    producto.precio_adicional || 0
-                );
-
-                opcion.textContent = adicional > 0
-                    ? `${producto.producto_nombre} (+${formatearMoneda(adicional)})`
-                    : producto.producto_nombre;
-
-                select.appendChild(opcion);
-
-            });
-
-            const predeterminado = seleccionados[0];
-
-            select.value = predeterminado
-                ? String(predeterminado.producto_id)
-                : "";
-
-            seccion.appendChild(select);
-
-        }
-
-        // =============================================
-        // PERMITE REPETIR PRODUCTOS: CONTROL + / -
-        // =============================================
-
-        else if (categoria.permitir_repetidos) {
-
-            const lista = document.createElement("div");
-
-            lista.className = "catalogo-opciones";
-
-            productos.forEach(producto => {
-
-                const fila = document.createElement("div");
-
-                fila.className =
-                    "catalogo-opcion catalogo-opcion--stepper";
-
-                // -------------------------------------
-                // NOMBRE DEL PRODUCTO
-                // -------------------------------------
-
-                const nombre = document.createElement("span");
-
-                nombre.className = "catalogo-opcion-nombre";
-
-                nombre.textContent = producto.producto_nombre;
-
-                // -------------------------------------
-                // CANTIDAD PREVIAMENTE SELECCIONADA
-                // -------------------------------------
-
-                const cantidadSeleccionada = seleccionados.reduce(
-                    (total, componente) => {
-
-                        if (
-                            Number(componente.producto_id) ===
-                            Number(producto.producto_id)
-                        ) {
-
-                            return total + Number(
-                                componente.cantidad || 1
-                            );
-
-                        }
-
-                        return total;
-
-                    },
-                    0
-                );
-
-                // -------------------------------------
-                // CONTROL DE CANTIDAD
-                // -------------------------------------
-
-                const stepper = document.createElement("div");
-
-                stepper.className = "catalogo-stepper";
-
-                stepper.setAttribute("role", "group");
-
-                stepper.setAttribute(
-                    "aria-label",
-                    `Cantidad de ${producto.producto_nombre}`
-                );
-
-                // BOTÓN DISMINUIR
-
-                const btnMenos = document.createElement("button");
-
-                btnMenos.type = "button";
-
-                btnMenos.className =
-                    "catalogo-stepper-btn catalogo-stepper-minus";
-
-                btnMenos.dataset.stepperAction = "decrement";
-
-                btnMenos.dataset.stepperCategoriaId = categoria.id;
-
-                btnMenos.dataset.stepperProductoId =
-                    producto.producto_id;
-
-                btnMenos.textContent = "−";
-
-                btnMenos.setAttribute(
-                    "aria-label",
-                    `Disminuir ${producto.producto_nombre}`
-                );
-
-                // CONTADOR
-
-                const contador = document.createElement("span");
-
-                contador.className = "catalogo-stepper-value";
-
-                contador.dataset.categoriaId = categoria.id;
-
-                contador.dataset.productoId = producto.producto_id;
-
-                contador.dataset.cantidad = cantidadSeleccionada;
-
-                contador.textContent = cantidadSeleccionada;
-
-                contador.setAttribute("aria-live", "polite");
-
-                // BOTÓN AUMENTAR
-
-                const btnMas = document.createElement("button");
-
-                btnMas.type = "button";
-
-                btnMas.className =
-                    "catalogo-stepper-btn catalogo-stepper-plus";
-
-                btnMas.dataset.stepperAction = "increment";
-
-                btnMas.dataset.stepperCategoriaId = categoria.id;
-
-                btnMas.dataset.stepperProductoId =
-                    producto.producto_id;
-
-                btnMas.textContent = "+";
-
-                btnMas.setAttribute(
-                    "aria-label",
-                    `Aumentar ${producto.producto_nombre}`
-                );
-
-                // -------------------------------------
-                // ESTADO INICIAL
-                // -------------------------------------
-
-                btnMenos.disabled =
-                    !permitePersonalizar ||
-                    cantidadSeleccionada <= 0;
-
-                btnMas.disabled = !permitePersonalizar;
-
-                stepper.appendChild(btnMenos);
-
-                stepper.appendChild(contador);
-
-                stepper.appendChild(btnMas);
-
-                // -------------------------------------
-                // PRECIO ADICIONAL
-                // -------------------------------------
-
-                const adicional = Number(
-                    producto.precio_adicional || 0
-                );
-
-                fila.appendChild(nombre);
-
-                fila.appendChild(stepper);
-
-                if (adicional > 0) {
-
-                    const precioExtra = document.createElement("small");
-
-                    precioExtra.textContent =
-                        `+ ${formatearMoneda(adicional)} por unidad`;
-
-                    fila.appendChild(precioExtra);
-
-                }
-
-                lista.appendChild(fila);
-
-            });
-
-            seccion.appendChild(lista);
-
-        }
-
-        // =============================================
-        // SELECCIÓN NORMAL SIN REPETICIONES
-        // =============================================
-
-        else {
-
-            const lista = document.createElement("div");
-
-            lista.className = "catalogo-opciones";
-
-            productos.forEach(producto => {
-
-                const fila = document.createElement("label");
-
-                fila.className = "catalogo-opcion";
-
-                const input = document.createElement("input");
-
-                input.type = "checkbox";
-
-                input.value = producto.producto_id;
-
-                input.dataset.categoriaId = categoria.id;
-
-                input.disabled = !permitePersonalizar;
-
-                input.checked = seleccionados.some(componente =>
-                    Number(componente.producto_id) ===
-                    Number(producto.producto_id)
-                );
-
-                const nombre = document.createElement("span");
-
-                nombre.textContent = producto.producto_nombre;
-
-                fila.appendChild(input);
-
-                fila.appendChild(nombre);
-
-                const adicional = Number(
-                    producto.precio_adicional || 0
-                );
-
-                if (adicional > 0) {
-
-                    const precioExtra = document.createElement("small");
-
-                    precioExtra.textContent =
-                        `+ ${formatearMoneda(adicional)}`;
-
-                    fila.appendChild(precioExtra);
-
-                }
-
-                lista.appendChild(fila);
-
-            });
-
-            seccion.appendChild(lista);
-
-        }
+        seccion.appendChild(lista);
 
         if (!permitePersonalizar) {
 
@@ -3115,6 +3025,9 @@ function renderizarCategoriasCatalogoMenu(almuerzo) {
         }
 
         contenedor.appendChild(seccion);
+
+        // Aplicar límites y estados iniciales de los botones.
+        actualizarEstadoStepperCategoria(categoria);
 
     });
 
@@ -3138,10 +3051,12 @@ function actualizarEstadoStepperCategoria(categoria) {
         categoria.max_selecciones || 0
     );
 
+    const permiteRepetidos =
+        Boolean(categoria.permitir_repetidos);
+
     const permitePersonalizar =
         almuerzoActual?.configuracionMenu?.permite_personalizar !== false;
 
-    // Total seleccionado en toda la categoría.
     const totalSeleccionado = Array.from(contadores).reduce(
         (total, contador) => {
 
@@ -3185,12 +3100,18 @@ function actualizarEstadoStepperCategoria(categoria) {
 
         if (btnMas) {
 
+            const maximoAlcanzado =
+                maximo > 0 &&
+                totalSeleccionado >= maximo;
+
+            const productoYaSeleccionado =
+                !permiteRepetidos &&
+                cantidad >= 1;
+
             btnMas.disabled =
                 !permitePersonalizar ||
-                (
-                    maximo > 0 &&
-                    totalSeleccionado >= maximo
-                );
+                maximoAlcanzado ||
+                productoYaSeleccionado;
 
         }
 
@@ -3255,6 +3176,16 @@ function manejarClickStepperCatalogo(event) {
         categoria.max_selecciones || 0
     );
 
+    const producto = categoria.productos.find(
+        item =>
+            Number(item.producto_id) === productoId
+    );
+
+    if (!producto)
+        return;
+
+    const productoNombre = producto.producto_nombre;
+
     // =============================================
     // AUMENTAR
     // =============================================
@@ -3281,6 +3212,10 @@ function manejarClickStepperCatalogo(event) {
             0
         );
 
+        // =============================================
+        // VALIDAR MAXIMO GENERAL DE LA CATEGORIA
+        // =============================================
+
         if (
             maximo > 0 &&
             totalSeleccionado >= maximo
@@ -3288,6 +3223,24 @@ function manejarClickStepperCatalogo(event) {
 
             mostrarToast(
                 `La categoría ${categoria.nombre} permite máximo ${maximo} selección(es).`,
+                "warning"
+            );
+
+            return;
+
+        }
+
+        // =============================================
+        // VALIDAR REPETICIONES DEL MISMO PRODUCTO
+        // =============================================
+
+        if (
+            !categoria.permitir_repetidos &&
+            cantidadActual >= 1
+        ) {
+
+            mostrarToast(
+                `No se permite repetir ${productoNombre}.`,
                 "warning"
             );
 
@@ -5066,11 +5019,21 @@ function validarAlmuerzo() {
 
         categorias.forEach(categoria => {
 
-            const seleccionados = componentes.filter(
-                componente =>
+            const seleccionados = componentes
+                .filter(componente =>
                     Number(componente.menu_categoria_id) ===
                     Number(categoria.id)
-            ).length;
+                )
+                .reduce(
+                    (total, componente) => {
+
+                        return total + Number(
+                            componente.cantidad || 1
+                        );
+
+                    },
+                    0
+                );
 
             let minimo = Number(
                 categoria.min_selecciones || 0

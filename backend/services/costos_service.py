@@ -62,14 +62,24 @@ def get_costo_producto(producto_id):
                 "margen": 0
             }
         
-        tipo = producto[0]
+        tipo = str(
+                producto[0] or ""
+        ).strip().upper()
         costo_directo = Decimal(producto[1] or 0)
         precio_venta = Decimal(producto[2] or 0)
 
         # =============================
         # 🥃 LICORES / BEBIDAS
         # =============================
-        if tipo in ["LICORES", "BEBIDAS"]:
+        TIPOS_COSTO_DIRECTO = {
+            "LICOR",
+            "LICORES",
+            "BEBIDA",
+            "BEBIDAS",
+            "MECATO"
+        }
+
+        if tipo in TIPOS_COSTO_DIRECTO:
 
             utilidad = precio_venta - costo_directo
 

@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="../css/styles.css?v=4">
 </head>
 
-<body data-categoria="COMIDAS RAPIDAS">
+<body data-linea-catalogo="COMIDAS_RAPIDAS">
 
     <div class="layout">
 
@@ -145,7 +145,9 @@
             <header class="header header-user app-header">
 
                 <button id="menuToggle" class="menu-toggle" aria-label="Abrir menú">
+
                     ☰
+
                 </button>
 
                 <h1>Pedido - Comidas Rápidas</h1>
@@ -157,99 +159,589 @@
 
             </header>
 
+
             <div class="card">
 
-                <div class="compra-header">
-                    <select id="tipoServicio">
-                        <option value="LLEVAR">LLEVAR</option>
-                        <option value="DOMICILIO">DOMICILIO</option>
-                        <option value="MESA">MESAS</option>
-                    </select>
-                </div>
+                <!-- ============================================= -->
+                <!-- DATOS DEL PEDIDO -->
+                <!-- ============================================= -->
 
-                <div class="compra-header">
-                    <input type="text" id="mesa" placeholder="Mesa">
-                </div>
+                <h2 class="section-title">
+                    🍛 Registrar Pedido
+                </h2>
 
-                <div class="compra-header">
-                    <div style="position:relative;">
-                        <input type="text" id="cliente" placeholder="Buscar cliente..." autocomplete="off">
-                        <div id="listaClientes" class="autocomplete-list hidden"></div>
-                    </div>
-                </div>
+                <div class="form-grid">
 
-                <div class="compra-grid header-grid">
-                    <div>Producto</div>
-                    <div>Cantidad</div>
-                    <div>Precio</div>
-                    <div>Subtotal</div>
-                    <div></div>
-                </div>
+                    <!-- Tipo de servicio -->
+                    <div class="form-group">
 
-                <div id="productosPedido"></div>
+                        <label>Tipo de servicio</label>
 
-                <p id="mensajeVacio">No hay productos agregados</p>
+                        <select id="tipoServicio">
 
-                <button class="btn-primary" onclick="agregarProducto()">+ Agregar producto</button>
+                            <option value="LLEVAR">
+                                LLEVAR
+                            </option>
 
-                <div class="resumen-compra">
-                    Total: <span id="totalPedido">$0</span>
-                </div>
+                            <option value="DOMICILIO">
+                                DOMICILIO
+                            </option>
 
-                <button class="btn-primary" onclick="guardarPedido()">Guardar Pedido</button>
+                            <option value="MESA">
+                                MESA
+                            </option>
 
-            </div>
+                        </select>
 
-            <div id="modalCliente" class="modal hidden">
-                <div class="modal-content modal-cliente">
-
-                    <div class="modal-header">
-                        <h3>👤 Nuevo Cliente</h3>
-                        <button class="btn-close" onclick="cerrarModalCliente()">✖</button>
                     </div>
 
-                    <div class="form-grid">
+                    <!-- Mesa -->
+                    <!--<div class="form-group" id="grupoMesa">-->
+                    <div class="form-group hidden" id="grupoMesa">
 
-                        <div class="form-group">
-                            <label>Nombre</label>
-                            <input type="text" id="nuevoNombre" placeholder="Nombre completo">
-                        </div>
+                        <label>Mesa</label>
 
-                        <div class="form-group">
-                            <label>Documento</label>
-                            <input type="text" id="nuevoDocumento" placeholder="Cédula / NIT">
-                        </div>
+                        <input id="mesa" type="text" placeholder="Número de mesa">
 
-                        <div class="form-group">
-                            <label>Teléfono</label>
-                            <input type="text" id="nuevoTelefono" placeholder="Número">
-                        </div>
+                    </div>
 
-                        <div class="form-group full">
-                            <label>Dirección</label>
-                            <input type="text" id="nuevoDireccion" placeholder="Dirección completa">
+                    <!-- Cliente -->
+                    <div class="form-group full">
+
+                        <label>Cliente</label>
+
+                        <div style="position:relative">
+
+                            <input id="cliente" type="text" placeholder="Buscar cliente..." autocomplete="off">
+
+                            <div id="listaClientes" class="autocomplete-list hidden">
+                            </div>
+
                         </div>
 
                     </div>
 
-                    <div class="modal-footer">
-                        <button class="btn-primary" onclick="guardarClienteRapido()">
-                            💾 Guardar Cliente
+                    <!-- Dirección -->
+                    <div class="form-group full hidden" id="grupoDireccion">
+
+                        <label>
+
+                            Dirección de entrega
+
+                        </label>
+
+                        <select id="direccionEntrega">
+
+                            <option value="">
+
+                                Seleccione una dirección...
+
+                            </option>
+
+                        </select>
+
+                        <div id="infoDirecciones" class="direccion-info hidden">
+
+                            Cliente sin direcciones registradas.
+
+                        </div>
+
+                        <!-- 
+                        <div id="accionesDireccion" class="direccion-actions hidden">
+
+                            <button id="btnNuevaDireccion" type="button" class="btn-secondary">
+
+                                ➕ Nueva dirección
+
+                            </button>
+
+                        </div>
+                        -->
+
+                    </div>
+
+                    <!-- Observaciones de entrega -->
+                    <div class="form-group full hidden" id="grupoObservacionesEntrega">
+
+                        <label>Observaciones de entrega</label>
+
+                        <textarea id="observacionesEntrega" rows="2"
+                            placeholder="Ej: Portería Torre 2, entregar al vigilante, apartamento 503..."></textarea>
+
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <!-- ============================================= -->
+                <!-- ÁREA DE CAPTURA -->
+                <!-- ============================================= -->
+
+                <div class="pedido-builder">
+
+                    <!-- ============================================= -->
+                    <!-- TIPOS DE PEDIDO -->
+                    <!-- ============================================= -->
+
+
+                    <!-- ============================================= -->
+                    <!-- CONTENIDO CONSTRUIR -->
+                    <!-- ============================================= -->
+
+                    <div id="contenidoPedido" class="hidden">
+
+                        <div id="panelConstruir" class="tab-panel hidden">
+
+                            <h2 id="tituloConstructor" class="section-title">
+                                Artículo de desayuno
+                            </h2>
+
+                            <div class="panel-info">
+
+                                <span id="badgeConstructor" class="panel-badge">
+                                    Catálogo comercial
+                                </span>
+
+                                <p id="descripcionConstructor">
+                                    Configure los componentes del artículo seleccionado.
+                                </p>
+
+                            </div>
+
+                            <!-- Categorías dinámicas del catálogo -->
+
+                            <div id="categoriasCatalogoMenu" class="catalogo-menu-categorias">
+                            </div>
+
+                            <!-- Observaciones del artículo -->
+
+                            <div class="form-grid">
+
+                                <div class="form-group full">
+
+                                    <label>Observaciones</label>
+
+                                    <textarea id="txtObservaciones" rows="3"
+                                        placeholder="Observaciones del desayuno...">
+                                    </textarea>
+
+                                </div>
+
+                            </div>
+
+                            <hr>
+
+                            <!-- Resumen del artículo -->
+
+                            <div id="divResumen" class="builder-summary">
+
+                                <div class="builder-summary-header">
+
+                                    <div class="builder-summary-icon">🍳</div>
+
+                                    <div>
+
+                                        <div id="lblTipoPedido" class="builder-summary-title">
+                                            Artículo
+                                        </div>
+
+                                        <div id="lblEstadoPedido" class="builder-summary-status">
+                                            Configuración del catálogo
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="builder-divider"></div>
+
+                                <div class="builder-items">
+
+                                    <div id="resumenCatalogoMenu" class="catalogo-menu-resumen">
+                                    </div>
+
+                                </div>
+
+                                <div class="builder-summary-price">
+
+                                    <span>Precio unitario:</span>
+
+                                    <strong id="lblSubtotal">$0</strong>
+
+                                </div>
+
+                            </div>
+
+                            <div
+                                style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:20px;">
+
+                                <button id="btnAgregar" type="button" class="btn-primary">
+                                    ➕ Agregar al pedido
+                                </button>
+
+                                <button id="btnCancelar" type="button" class="btn-secondary hidden">
+                                    Cancelar edición
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <div id="panelMenus" class="tab-panel active">
+
+                            <h2 class="section-title">
+                                🍳 Desayunos y productos
+                            </h2>
+
+                            <div class="panel-info">
+
+                                <span class="panel-badge">
+                                    Catálogo comercial de Desayunos
+                                </span>
+
+                                <p>
+                                    Seleccione un menú o combo para configurar
+                                    sus componentes, o agregue productos individuales
+                                    directamente al pedido.
+                                </p>
+
+                            </div>
+
+                            <!-- ========================================= -->
+                            <!-- MENUS Y COMBOS -->
+                            <!-- ========================================= -->
+
+                            <section id="catalogoMenusSection" class="catalogo-desayunos-seccion">
+
+                                <h3 class="catalogo-desayunos-titulo">
+                                    🍳 Menús y combos
+                                </h3>
+
+                                <p class="catalogo-desayunos-descripcion">
+                                    Hamburguesas, perros calientes, salchipapas,
+                                    porciones, bebidas y otros productos individuales.
+                                </p>
+
+                                <div id="catalogoMenusGrid" class="almuerzo-catalogo-grid">
+
+                                    <div class="menu-card">
+
+                                        <div class="menu-card-header">
+                                            Cargando menús...
+                                        </div>
+
+                                        <div class="menu-description">
+                                            Consultando el catálogo comercial.
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+
+                            <!-- ========================================= -->
+                            <!-- PRODUCTOS INDIVIDUALES Y ADICIONES -->
+                            <!-- ========================================= -->
+
+                            <section id="catalogoProductosSection" class="catalogo-desayunos-seccion">
+
+                                <h3 class="catalogo-desayunos-titulo">
+                                    ➕ Productos adicionales
+                                </h3>
+
+                                <p class="catalogo-desayunos-descripcion">
+                                    Agregue acompañamientos, bebidas u otros productos
+                                    adicionales al desayuno.
+                                </p>
+
+                                <div id="catalogoProductosGrid" class="almuerzo-catalogo-grid">
+
+                                    <div class="menu-card">
+
+                                        <div class="menu-card-header">
+                                            Cargando productos...
+                                        </div>
+
+                                        <div class="menu-description">
+                                            Consultando los productos individuales.
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+                        </div>
+
+                    </div>
+
+                    <div class="pedido-workspace">
+
+                        <hr>
+
+                        <!-- ============================================= -->
+                        <!-- PEDIDO -->
+                        <!-- ============================================= -->
+
+                        <h2 class="section-title">
+
+                            🧾 Pedido
+
+                        </h2>
+
+                        <div id="divPedido">
+
+                        </div>
+
+                        <div id="mensajeVacio" class="text-center">
+
+                            No hay artículos agregados.
+
+                        </div>
+
+                        <!-- ============================================= -->
+                        <!-- ACCESO RAPIDO PARA AGREGAR ADICIONES -->
+                        <!-- ============================================= -->
+
+                        <button type="button" id="btnAgregarAdicionRapida" class="pedido-adicion-rapida">
+
+                            <span class="pedido-adicion-rapida-icon" aria-hidden="true">
+                                ➕
+                            </span>
+
+                            <span class="pedido-adicion-rapida-text">
+
+                                <strong>Agregar productos adicionales</strong>
+
+                                <small>
+                                    ¿Desea otra arepa con queso, un chicharrón,
+                                    chocolate u otro producto del catálogo?
+                                </small>
+
+                            </span>
+
+                            <span class="pedido-adicion-rapida-arrow">
+                                Ver adicionales →
+                            </span>
+
                         </button>
-                    </div>
 
-                    <div id="warningCliente" class="warning-cliente hidden"></div>
+                        <div class="resumen-compra" style="margin-top:25px;">
+
+                            <strong>
+
+                                TOTAL PEDIDO
+
+                            </strong>
+
+                            <span id="lblTotal">
+
+                                $0
+
+                            </span>
+
+                            <div class="pedido-resumen">
+
+                                <div class="pedido-resumen-item">
+
+                                    <span>🍳 Menús y combos</span>
+
+                                    <strong id="lblCantidadMenus">
+                                        0
+                                    </strong>
+
+                                </div>
+
+                                <div class="pedido-resumen-item">
+
+                                    <span>➕ Productos adicionales</span>
+
+                                    <strong id="lblCantidadAdiciones">
+                                        0
+                                    </strong>
+
+                                </div>
+
+                                <div class="pedido-resumen-item">
+
+                                    <span>📦 Unidades del pedido</span>
+
+                                    <strong id="lblCantidadItems">
+                                        0
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                            <div style="display: flex; justify-content: center;">
+
+                                <button id="btnGuardar" class="btn-primary">
+
+                                    💾 Guardar Pedido
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
 
                 </div>
 
-            </div>
+                <!-- ============================================= -->
+                <!-- LOADING -->
+                <!-- ============================================= -->
+
+                <div id="loading" class="hidden">
+
+                    Procesando...
+
+                </div>
+
+                <!-- ========================================= -->
+                <!-- MODAL CLIENTE RÁPIDO -->
+                <!-- ========================================= -->
+
+                <div id="modalClienteRapido" class="modal hidden">
+
+                    <div class="modal-content modal-medium">
+
+                        <div class="modal-header">
+
+                            <h2>
+
+                                ➕ Crear Cliente
+
+                            </h2>
+
+                            <button id="btnCerrarModalClienteRapido" type="button" class="btn-close">
+
+                                ✕
+
+                            </button>
+
+                        </div>
+
+                        <div class="modal-body">
+
+                            <div class="form-grid">
+
+                                <div class="form-group">
+
+                                    <label>
+
+                                        Nombre *
+
+                                    </label>
+
+                                    <input id="nuevoNombre" type="text">
+
+                                </div>
+
+                                <div class="form-group">
+
+                                    <label>
+
+                                        Documento
+
+                                    </label>
+
+                                    <input id="nuevoDocumento" type="text">
+
+                                </div>
+
+                                <div class="form-group">
+
+                                    <label>
+
+                                        Teléfono
+
+                                    </label>
+
+                                    <input id="nuevoTelefono" type="text">
+
+                                </div>
+
+                                <div class="form-group">
+
+                                    <label>
+
+                                        Dirección *
+
+                                    </label>
+
+                                    <input id="nuevoDireccion" type="text">
+
+                                </div>
+
+                                <div class="form-group">
+
+                                    <label>
+
+                                        Barrio
+
+                                    </label>
+
+                                    <input id="nuevoBarrio" type="text">
+
+                                </div>
+
+                                <div class="form-group">
+
+                                    <label>
+
+                                        Referencia
+
+                                    </label>
+
+                                    <input id="nuevoReferencia" type="text">
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+
+                            <button id="btnCancelarClienteRapido" class="btn-secondary" type="button">
+
+                                Cancelar
+
+                            </button>
+
+                            <button id="btnGuardarClienteRapido" class="btn-primary" type="button">
+
+                                Guardar Cliente
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div id="warningCliente" class="warning-cliente hidden"></div>
+
+                <div id="toastContainer"></div>
 
         </main>
+
     </div>
 
     <script type="module" src="../js/auth.js"></script>
-    <script type="module" src="../js/pedidos.js"></script>
-    <script type="module" src="../js/menu.js" defer></script>
+
+    <script type="module" src="../js/comidas_rapidas.js?v=1"></script>
+
+    <script type="module" src="../js/menu.js"></script>
+
     <script type="module" src="../js/layout.js"></script>
 
     <script>
@@ -258,33 +750,22 @@
         }
     </script>
 
-    <script>
-        window.seleccionarCliente = function (nombre, id) {
+    <div id="loadingOverlay" class="hidden">
 
-            const input = document.getElementById("cliente");
+        <div class="loading-content">
 
-            input.value = nombre;
-            input.dataset.id = id;
+            <div class="spinner"></div>
 
-            input.style.borderColor = "#28a745";
-            input.style.background = "#f0fff4";
+            <span>
 
-            document.getElementById("listaClientes").classList.add("hidden");
-        };
+                Guardando pedido...
 
-        document.addEventListener("click", function (e) {
+            </span>
 
-            const lista = document.getElementById("listaClientes");
-            const input = document.getElementById("cliente");
+        </div>
 
-            if (!lista || !input) return;
+    </div>
 
-            if (!input.contains(e.target) && !lista.contains(e.target)) {
-                lista.classList.add("hidden");
-            }
-        });
-
-    </script>
 </body>
 
 </html>

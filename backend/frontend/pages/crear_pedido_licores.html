@@ -2,143 +2,251 @@
 <html lang="es">
 
 <head>
+
     <meta charset="UTF-8">
 
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Pedido Comidas Rápidas</title>
+
+    <title>Pedido - Licorera</title>
+
     <link rel="stylesheet" href="../css/styles.css?v=4">
+
 </head>
 
-<body data-categoria="LICORES">
+<body data-linea-catalogo="LICORERA">
 
     <div class="layout">
 
+        <!-- ======================================
+         SIDEBAR
+    ======================================= -->
+
         <aside class="sidebar">
+
             <img src="../assets/logo.ico" class="logo" width="80%" style="margin:20px auto;display:block;">
 
             <ul>
 
                 <li class="menu-item solo-admin">
+
                     <div class="menu-title">
                         <span>🏠 Dashboard</span>
                         <span class="menu-arrow">▾</span>
                     </div>
+
                     <ul class="submenu">
-                        <li onclick="ir('dashboard')">📋 Resumen del día</li>
+                        <li onclick="ir('dashboard')">
+                            📋 Resumen del día
+                        </li>
                     </ul>
+
                 </li>
 
+
                 <li class="menu-item">
+
                     <div class="menu-title">
                         <span>👥 Clientes</span>
                         <span class="menu-arrow">▾</span>
                     </div>
+
                     <ul class="submenu">
-                        <li onclick="ir('clientes')">📋 Gestión de Clientes</li>
+                        <li onclick="ir('clientes')">
+                            📋 Gestión de Clientes
+                        </li>
                     </ul>
+
                 </li>
 
+
                 <li class="menu-item">
+
                     <div class="menu-title">
                         <span>🚚 Proveedores</span>
                         <span class="menu-arrow">▾</span>
                     </div>
+
                     <ul class="submenu">
-                        <li onclick="ir('proveedores')">📋 Gestión de Proveedores</li>
+                        <li onclick="ir('proveedores')">
+                            📋 Gestión de Proveedores
+                        </li>
                     </ul>
+
                 </li>
 
+
                 <li class="menu-item">
+
                     <div class="menu-title">
                         <span>📦 Productos</span>
                         <span class="menu-arrow">▾</span>
                     </div>
+
                     <ul class="submenu">
-                        <li onclick="ir('productos')">📋 Gestión de productos</li>
+                        <li onclick="ir('productos')">
+                            📋 Gestión de productos
+                        </li>
                     </ul>
+
                 </li>
 
+
                 <li class="menu-item solo-admin">
+
                     <div class="menu-title">
                         <span>👤 Usuarios</span>
                         <span class="menu-arrow">▾</span>
                     </div>
+
                     <ul class="submenu">
-                        <li onclick="ir('usuarios')">📋 Gestión de Usuarios</li>
+                        <li onclick="ir('usuarios')">
+                            📋 Gestión de Usuarios
+                        </li>
                     </ul>
+
                 </li>
 
+
                 <li class="menu-item">
+
                     <div class="menu-title">
                         <span>🍳 Recetas</span>
                         <span class="menu-arrow">▾</span>
                     </div>
+
                     <ul class="submenu">
-                        <li onclick="ir('crear_receta')">➕ Crear Receta</li>
-                        <li onclick="ir('recetas')">📋 Consultar Recetas</li>
+
+                        <li onclick="ir('crear_receta')">
+                            ➕ Crear Receta
+                        </li>
+
+                        <li onclick="ir('recetas')">
+                            📋 Consultar Recetas
+                        </li>
+
                     </ul>
+
                 </li>
 
+
                 <li class="menu-item">
+
                     <div class="menu-title">
                         <span>🛒 Compras</span>
                         <span class="menu-arrow">▾</span>
                     </div>
+
                     <ul class="submenu">
-                        <li onclick="ir('compras')">📋 Gestión de Compras</li>
+                        <li onclick="ir('compras')">
+                            📋 Gestión de Compras
+                        </li>
                     </ul>
+
                 </li>
 
+
                 <li class="menu-item">
+
                     <div class="menu-title">
                         <span>🧾 Pedidos</span>
                         <span class="menu-arrow">▾</span>
                     </div>
+
                     <ul class="submenu">
-                        <li onclick="ir('crear_pedido_desayuno')">🥞 Desayunos</li>
-                        <li onclick="ir('crear_pedido_almuerzo')">🍛 Almuerzos</li>
-                        <li onclick="ir('crear_pedido_comidas_rapidas')">🍔 Comidas rápidas</li>
-                        <li class="active">🥃 Licores / Bebidas</li>
-                        <li onclick="ir('pedidos')">📋 Consultar Pedidos</li>
+
+                        <li onclick="ir('crear_pedido_desayuno')">
+                            🥞 Desayunos
+                        </li>
+
+                        <li onclick="ir('crear_pedido_almuerzo')">
+                            🍛 Almuerzos
+                        </li>
+
+                        <li onclick="ir('crear_pedido_comidas_rapidas')">
+                            🍔 Comidas rápidas
+                        </li>
+
+                        <li class="active">
+                            🥃 Licorera
+                        </li>
+
+                        <li onclick="ir('pedidos')">
+                            📋 Consultar Pedidos
+                        </li>
+
                     </ul>
+
                 </li>
 
+
                 <li class="menu-item">
+
                     <div class="menu-title">
                         <span>💰 Ventas</span>
                         <span class="menu-arrow">▾</span>
                     </div>
+
                     <ul class="submenu">
-                        <li onclick="ir('ventas')">📋 Historial de Ventas</li>
+                        <li onclick="ir('ventas')">
+                            📋 Historial de Ventas
+                        </li>
                     </ul>
+
                 </li>
 
+
                 <li class="menu-item solo-admin">
+
                     <div class="menu-title">
                         <span>📊 Reportes</span>
                         <span class="menu-arrow">▾</span>
                     </div>
+
                     <ul class="submenu">
-                        <li onclick="ir('reporte_inventario')">📦 Inventario</li>
-                        <li onclick="ir('reporte_ventas')">💰 Ventas</li>
-                        <li onclick="ir('reporte_costos')">📊 Costos</li>
+
+                        <li onclick="ir('reporte_inventario')">
+                            📦 Inventario
+                        </li>
+
+                        <li onclick="ir('reporte_ventas')">
+                            💰 Ventas
+                        </li>
+
+                        <li onclick="ir('reporte_costos')">
+                            📊 Costos
+                        </li>
+
                     </ul>
+
                 </li>
 
+
                 <li class="menu-item solo-admin">
+
                     <div class="menu-title">
                         <span>💰 Pagos</span>
                         <span class="menu-arrow">▾</span>
                     </div>
+
                     <ul class="submenu">
-                        <li onclick="ir('pagos')">📋 Gestión de Pagos</li>
+                        <li onclick="ir('pagos')">
+                            📋 Gestión de Pagos
+                        </li>
                     </ul>
+
                 </li>
 
             </ul>
+
         </aside>
 
+
         <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+
+        <!-- ======================================
+         CONTENIDO PRINCIPAL
+    ======================================= -->
 
         <main class="main">
 
@@ -148,141 +256,413 @@
                     ☰
                 </button>
 
-                <h1>Pedido - Licores / Bebidas</h1>
+                <h1>Pedido - Licorera</h1>
 
                 <div class="user-box">
-                    <span id="nombreUsuario">👤 Usuario</span>
-                    <button onclick="logout()" class="btn-logout">Cerrar sesión</button>
+
+                    <span id="nombreUsuario">
+                        👤 Usuario
+                    </span>
+
+                    <button onclick="logout()" class="btn-logout">
+                        Cerrar sesión
+                    </button>
+
                 </div>
 
             </header>
 
+
             <div class="card">
 
-                <div class="compra-header">
-                    <select id="tipoServicio">
-                        <option value="LLEVAR">LLEVAR</option>
-                        <option value="DOMICILIO">DOMICILIO</option>
-                        <option value="MESA">MESAS</option>
-                    </select>
-                </div>
+                <!-- ======================================
+                 DATOS DEL PEDIDO
+            ======================================= -->
 
-                <div class="compra-header">
-                    <input type="text" id="mesa" placeholder="Mesa">
-                </div>
+                <h2 class="section-title">
+                    🧾 Datos del pedido
+                </h2>
 
-                <div class="compra-header">
-                    <div style="position:relative;">
-                        <input type="text" id="cliente" placeholder="Buscar cliente..." autocomplete="off">
-                        <div id="listaClientes" class="autocomplete-list hidden"></div>
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="tipoServicio">
+                            Tipo de servicio
+                        </label>
+
+                        <select id="tipoServicio">
+
+                            <option value="LLEVAR">
+                                LLEVAR
+                            </option>
+
+                            <option value="DOMICILIO">
+                                DOMICILIO
+                            </option>
+
+                            <option value="MESA">
+                                MESA
+                            </option>
+
+                        </select>
+
                     </div>
-                </div>
 
-                <div class="compra-grid header-grid">
-                    <div>Producto</div>
-                    <div>Cantidad</div>
-                    <div>Precio</div>
-                    <div>Subtotal</div>
-                    <div></div>
-                </div>
 
-                <div id="productosPedido"></div>
+                    <div class="form-group hidden" id="grupoMesa">
 
-                <p id="mensajeVacio">No hay productos agregados</p>
+                        <label for="mesa">
+                            Número de mesa
+                        </label>
 
-                <button class="btn-primary" onclick="agregarProducto()">+ Agregar producto</button>
+                        <input id="mesa" type="text" maxlength="30" placeholder="Número de mesa">
 
-                <div class="resumen-compra">
-                    Total: <span id="totalPedido">$0</span>
-                </div>
-
-                <button class="btn-primary" onclick="guardarPedido()">Guardar Pedido</button>
-
-            </div>
-
-            <div id="modalCliente" class="modal hidden">
-                <div class="modal-content modal-cliente">
-
-                    <div class="modal-header">
-                        <h3>👤 Nuevo Cliente</h3>
-                        <button class="btn-close" onclick="cerrarModalCliente()">✖</button>
                     </div>
+
+
+                    <div class="form-group full">
+
+                        <label for="cliente">
+                            Cliente
+                        </label>
+
+                        <div style="position:relative;">
+
+                            <input id="cliente" type="text" placeholder="Buscar cliente..." autocomplete="off">
+
+                            <div id="listaClientes" class="autocomplete-list hidden"></div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-group full hidden" id="grupoDireccion">
+
+                        <label for="direccionEntrega">
+                            Dirección de entrega
+                        </label>
+
+                        <select id="direccionEntrega">
+
+                            <option value="">
+                                Seleccione una dirección...
+                            </option>
+
+                        </select>
+
+                        <div id="infoDirecciones" class="direccion-info hidden"></div>
+
+                    </div>
+
+                </div>
+
+
+                <hr>
+
+
+                <!-- ======================================
+                 CATÁLOGO LICORERA
+            ======================================= -->
+
+                <section class="catalogo-desayunos-seccion">
+
+                    <h2 class="section-title">
+                        🥃 Catálogo de Licorera
+                    </h2>
+
+                    <div class="panel-info">
+
+                        <p>
+                            Seleccione los productos que desea agregar
+                            al pedido. Puede combinar licores, bebidas,
+                            gaseosas y mecato.
+                        </p>
+
+                    </div>
+
 
                     <div class="form-grid">
 
                         <div class="form-group">
-                            <label>Nombre</label>
-                            <input type="text" id="nuevoNombre" placeholder="Nombre completo">
+
+                            <label for="buscarProducto">
+                                Buscar producto
+                            </label>
+
+                            <input id="buscarProducto" type="search" placeholder="Nombre o código...">
+
                         </div>
+
 
                         <div class="form-group">
-                            <label>Documento</label>
-                            <input type="text" id="nuevoDocumento" placeholder="Cédula / NIT">
-                        </div>
 
-                        <div class="form-group">
-                            <label>Teléfono</label>
-                            <input type="text" id="nuevoTelefono" placeholder="Número">
-                        </div>
+                            <label for="filtroCategoria">
+                                Categoría
+                            </label>
 
-                        <div class="form-group full">
-                            <label>Dirección</label>
-                            <input type="text" id="nuevoDireccion" placeholder="Dirección completa">
+                            <select id="filtroCategoria">
+
+                                <option value="">
+                                    Todas las categorías
+                                </option>
+
+                            </select>
+
                         </div>
 
                     </div>
 
-                    <div class="modal-footer">
-                        <button class="btn-primary" onclick="guardarClienteRapido()">
-                            💾 Guardar Cliente
-                        </button>
+
+                    <div id="catalogoProductosGrid" class="almuerzo-catalogo-grid">
+
+                        <div class="almuerzo-catalogo-vacio">
+                            Consultando productos de Licorera...
+                        </div>
+
                     </div>
 
-                    <div id="warningCliente" class="warning-cliente hidden"></div>
+                </section>
+
+
+                <hr>
+
+
+                <!-- ======================================
+                 PEDIDO ACTUAL
+            ======================================= -->
+
+                <section class="pedido-workspace">
+
+                    <h2 class="section-title">
+                        🛒 Pedido actual
+                    </h2>
+
+
+                    <div id="divPedido"></div>
+
+
+                    <div id="mensajeVacio" class="text-center">
+                        No hay productos agregados al pedido.
+                    </div>
+
+
+                    <div class="resumen-compra" style="margin-top:25px;">
+
+                        <strong>
+                            TOTAL DEL PEDIDO
+                        </strong>
+
+                        <span id="lblTotal">
+                            $0
+                        </span>
+
+
+                        <div class="pedido-resumen">
+
+                            <div class="pedido-resumen-item">
+
+                                <span>
+                                    📦 Unidades
+                                </span>
+
+                                <strong id="lblCantidadItems">
+                                    0
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <div style="display:flex;justify-content:center;">
+
+                            <button id="btnGuardar" class="btn-primary" type="button">
+                                💾 Guardar Pedido
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ======================================
+                 CARGANDO
+            ======================================= -->
+
+                <div id="loading" class="hidden">
+                    Procesando...
+                </div>
+
+
+                <!-- ======================================
+                 MODAL CREAR CLIENTE
+            ======================================= -->
+
+                <div id="modalClienteRapido" class="modal hidden">
+
+                    <div class="modal-content modal-cliente">
+
+                        <div class="modal-header">
+
+                            <h2>
+                                ➕ Crear Cliente
+                            </h2>
+
+                            <button id="btnCerrarModalClienteRapido" type="button" class="btn-close">
+                                ✕
+                            </button>
+
+                        </div>
+
+
+                        <div class="modal-body">
+
+                            <div class="form-grid">
+
+                                <div class="form-group">
+
+                                    <label for="nuevoNombre">
+                                        Nombre *
+                                    </label>
+
+                                    <input id="nuevoNombre" type="text" maxlength="150">
+
+                                </div>
+
+
+                                <div class="form-group">
+
+                                    <label for="nuevoDocumento">
+                                        Documento
+                                    </label>
+
+                                    <input id="nuevoDocumento" type="text" maxlength="40">
+
+                                </div>
+
+
+                                <div class="form-group">
+
+                                    <label for="nuevoTelefono">
+                                        Teléfono
+                                    </label>
+
+                                    <input id="nuevoTelefono" type="text" maxlength="40">
+
+                                </div>
+
+
+                                <div class="form-group">
+
+                                    <label for="nuevoDireccion">
+                                        Dirección principal *
+                                    </label>
+
+                                    <input id="nuevoDireccion" type="text" maxlength="250">
+
+                                </div>
+
+
+                                <div class="form-group">
+
+                                    <label for="nuevoBarrio">
+                                        Barrio
+                                    </label>
+
+                                    <input id="nuevoBarrio" type="text" maxlength="100">
+
+                                </div>
+
+
+                                <div class="form-group">
+
+                                    <label for="nuevoReferencia">
+                                        Referencia
+                                    </label>
+
+                                    <input id="nuevoReferencia" type="text" maxlength="250">
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="modal-footer">
+
+                            <button id="btnCancelarClienteRapido" class="btn-secondary" type="button">
+                                Cancelar
+                            </button>
+
+
+                            <button id="btnGuardarClienteRapido" class="btn-primary" type="button">
+                                Guardar Cliente
+                            </button>
+
+                        </div>
+
+                    </div>
 
                 </div>
 
+
+                <div id="toastContainer"></div>
+
+            </div>
+
         </main>
+
     </div>
 
+
+    <!-- ======================================
+     LOADING OVERLAY
+======================================= -->
+
+    <div id="loadingOverlay" class="hidden">
+
+        <div class="loading-content">
+
+            <div class="spinner"></div>
+
+            <span>
+                Procesando pedido...
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- ======================================
+     SCRIPTS
+======================================= -->
+
     <script type="module" src="../js/auth.js"></script>
-    <script type="module" src="../js/pedidos_licores_bebidas.js"></script>
+
+    <script type="module" src="../js/licorera.js?v=1"></script>
+
     <script type="module" src="../js/menu.js" defer></script>
+
     <script type="module" src="../js/layout.js"></script>
 
+
     <script>
+
         function ir(p) {
-            window.location.href = `../pages/${p}.html`;
+
+            window.location.href =
+                `../pages/${p}.html`;
+
         }
-    </script>
-
-    <script>
-        window.seleccionarCliente = function (nombre, id) {
-
-            const input = document.getElementById("cliente");
-
-            input.value = nombre;
-            input.dataset.id = id;
-
-            input.style.borderColor = "#28a745";
-            input.style.background = "#f0fff4";
-
-            document.getElementById("listaClientes").classList.add("hidden");
-        };
-
-        document.addEventListener("click", function (e) {
-
-            const lista = document.getElementById("listaClientes");
-            const input = document.getElementById("cliente");
-
-            if (!lista || !input) return;
-
-            if (!input.contains(e.target) && !lista.contains(e.target)) {
-                lista.classList.add("hidden");
-            }
-        });
 
     </script>
+
 </body>
 
 </html>

@@ -12068,3 +12068,75 @@ button,
     }
 
 }
+
+
+/* =====================================================
+   SECCIONES DEL CATALOGO DE DESAYUNOS
+===================================================== */
+
+.catalogo-desayunos-seccion {
+
+    width: 100%;
+
+    min-width: 0;
+
+    margin: 24px 0;
+
+    scroll-margin-top: 100px;
+
+}
+
+.catalogo-desayunos-titulo {
+
+    margin: 0 0 6px;
+
+    color: #1e293b;
+
+    font-size: 18px;
+
+    font-weight: 750;
+
+}
+
+.catalogo-desayunos-descripcion {
+
+    margin: 0 0 14px;
+
+    color: #64748b;
+
+    font-size: 13px;
+
+    line-height: 1.5;
+
+}
+
+#catalogoMenusGrid,
+#catalogoProductosGrid {
+
+    width: 100%;
+
+    min-width: 0;
+
+}
+
+@media (max-width: 600px) {
+
+    .catalogo-desayunos-seccion {
+
+        margin: 18px 0;
+
+    }
+
+    .catalogo-desayunos-titulo {
+
+        font-size: 16px;
+
+    }
+
+    .catalogo-desayunos-descripcion {
+
+        font-size: 12px;
+
+    }
+
+}

@@ -319,20 +319,36 @@ def _preparar_detalle_catalogo(
     cursor.execute(
         f"""
         SELECT
+
             ci.id,
+
             cl.codigo,
+
             ci.codigo,
+
             ci.tipo_item,
-            ci.nombre,
+
+            CASE
+                WHEN UPPER(ci.tipo_item) = 'PRODUCTO'
+                THEN COALESCE(NULLIF(p.nombre, ''), ci.nombre)
+                ELSE ci.nombre
+            END AS nombre_item,
+
             ci.producto_id,
+
             ci.activo,
+
             cl.activo,
+
             mc.activo
 
         FROM {CATALOGO_ITEMS} ci
 
         INNER JOIN {CATALOGO_LINEAS} cl
             ON cl.id = ci.linea_id
+
+        LEFT JOIN {PRODUCTOS} p
+            ON p.id = ci.producto_id
 
         LEFT JOIN {MENU_CONFIGURACIONES} mc
             ON mc.catalogo_item_id = ci.id

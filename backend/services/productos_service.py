@@ -295,10 +295,24 @@ def get_componentes_almuerzo():
 
         query = _base_query()
 
-        query += """
+        is_postgres, _ = _get_db_settings()
+
+        active_literal = (
+            "TRUE"
+            if is_postgres
+            else "1"
+        )
+
+        query += f"""
             WHERE
-                p.tipo = 'RECETA'
-                AND p.activo = 1
+                UPPER(p.tipo) IN (
+                    'RECETA',
+                    'BEBIDAS',
+                    'BEBIDA',
+                    'LICORES',
+                    'LICOR'
+                )
+                AND p.activo = {active_literal}
             ORDER BY
                 p.nombre
         """
@@ -351,9 +365,28 @@ def get_componentes_almuerzo():
                 producto.get("categoria") or ""
             ).strip().upper()
 
+            tipo_producto = (
+                producto.get("tipo") or ""
+            ).strip().upper()
+
             nombre = (
                 producto.get("nombre") or ""
             ).strip().upper()
+
+            # =============================================
+            # JUGOS, BEBIDAS Y LICORES
+            # =============================================
+
+            if tipo_producto in {
+                "BEBIDAS",
+                "BEBIDA",
+                "LICORES",
+                "LICOR"
+            }:
+
+                componentes["jugos"].append(producto)
+
+                continue
 
             # =============================
             # SOPAS

@@ -350,6 +350,58 @@ def _obtener_categoria(
 
 
 # =====================================================
+# TIPOS DE PRODUCTO PERMITIDOS POR CATEGORIA
+# =====================================================
+
+def _tipos_producto_permitidos_categoria(categoria):
+    """
+    Determina los tipos de inventario que puede utilizar
+    una categoría interna de un menú.
+
+    Categorías de jugos y bebidas:
+        RECETA
+        BEBIDAS
+        BEBIDA
+        LICORES
+        LICOR
+
+    Otras categorías:
+        RECETA
+
+    MECATO no se permite como componente de jugos.
+    """
+
+    codigo = str(
+        (categoria or {}).get("codigo") or ""
+    ).strip().upper()
+
+    nombre = str(
+        (categoria or {}).get("nombre") or ""
+    ).strip().upper()
+
+    identificador = f"{codigo} {nombre}"
+
+    es_categoria_bebidas = (
+        "JUGO" in identificador
+        or "BEBIDA" in identificador
+    )
+
+    if es_categoria_bebidas:
+
+        return [
+            "RECETA",
+            "BEBIDAS",
+            "BEBIDA",
+            "LICORES",
+            "LICOR"
+        ]
+
+    return [
+        "RECETA"
+    ]
+
+
+# =====================================================
 # NORMALIZAR CATEGORIA DE MENU
 # =====================================================
 
@@ -1232,44 +1284,21 @@ def listar_productos_disponibles_menu_categoria(
         else "0"
     )
 
-    conditions = [
-        "UPPER(p.tipo) = 'RECETA'"
-    ]
-
-    params = []
-
-    if not incluir_inactivos:
-
-        conditions.append(
-            f"p.activo = 1"
-        )
-
-    if search:
-
-        conditions.append(
-            f"""
-            (
-                LOWER(p.nombre) LIKE {placeholder}
-
-                OR LOWER(COALESCE(p.codigo, '')) LIKE {placeholder}
-            )
-            """
-        )
-
-        like = f"%{search.lower()}%"
-
-        params.extend([
-            like,
-            like
-        ])
-
-    where = " AND ".join(conditions)
+    true_literal = (
+        "TRUE"
+        if is_postgres
+        else "1"
+    )
 
     conn = get_connection()
 
     try:
 
         cursor = conn.cursor()
+
+        # =============================================
+        # CONSULTAR CATEGORIA
+        # =============================================
 
         categoria = _obtener_categoria(
             cursor,
@@ -1282,6 +1311,65 @@ def listar_productos_disponibles_menu_categoria(
             raise CatalogoMenuValidationError(
                 "La categoría del menú no existe."
             )
+
+        # =============================================
+        # DETERMINAR TIPOS PERMITIDOS
+        # =============================================
+
+        tipos_permitidos = _tipos_producto_permitidos_categoria(
+            categoria
+        )
+
+        type_placeholders = ", ".join(
+            [placeholder] * len(tipos_permitidos)
+        )
+
+        conditions = [
+
+            f"UPPER(p.tipo) IN ({type_placeholders})"
+
+        ]
+
+        params = list(tipos_permitidos)
+
+        # =============================================
+        # PRODUCTOS ACTIVOS
+        # =============================================
+
+        if not incluir_inactivos:
+
+            conditions.append(
+                f"p.activo = {true_literal}"
+            )
+
+        # =============================================
+        # BUSQUEDA
+        # =============================================
+
+        if search:
+
+            conditions.append(
+                f"""
+                (
+                    LOWER(p.nombre) LIKE {placeholder}
+
+                    OR LOWER(COALESCE(p.codigo, '')) LIKE {placeholder}
+                )
+                """
+            )
+
+            like = f"%{search.lower()}%"
+
+            params.extend([
+                like,
+                like
+            ])
+
+        where = " AND ".join(conditions)
+
+        # =============================================
+        # CONSULTAR PRODUCTOS
+        # =============================================
 
         cursor.execute(
             f"""
@@ -1339,6 +1427,7 @@ def listar_productos_disponibles_menu_categoria(
             WHERE {where}
 
             ORDER BY p.nombre
+
             """,
             tuple([menu_categoria_id] + params)
         )
@@ -1518,13 +1607,27 @@ def guardar_productos_categoria_menu(
                     f"El producto '{product[1]}' está inactivo."
                 )
 
-            if (
-                str(product[2] or "").strip().upper()
-                != "RECETA"
-            ):
+            # =============================================
+            # VALIDAR TIPO DE PRODUCTO SEGÚN CATEGORÍA
+            # =============================================
+
+            tipo_producto = str(
+                product[2] or ""
+            ).strip().upper()
+
+            tipos_permitidos = set(
+                _tipos_producto_permitidos_categoria(categoria)
+            )
+
+            if tipo_producto not in tipos_permitidos:
+
+                tipos_texto = ", ".join(
+                    sorted(tipos_permitidos)
+                )
 
                 raise CatalogoMenuValidationError(
-                    f"El producto '{product[1]}' no es vendible. Solo se permiten productos tipo RECETA como componentes de menús."
+                    f"El producto '{product[1]}' tiene tipo {tipo_producto}. "
+                    f"La categoría '{categoria['nombre']}' solo admite: {tipos_texto}."
                 )
 
         # =============================================

@@ -231,6 +231,7 @@ async function cargarProductos() {
             "LICORES",
             "BEBIDA",
             "BEBIDAS",
+            "MECATO",
             "INGREDIENTE",
             "INGREDIENTES"
         ];

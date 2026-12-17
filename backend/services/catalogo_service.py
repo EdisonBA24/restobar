@@ -900,7 +900,13 @@ def listar_items_catalogo(filtros=None):
         conditions.append(
             f"""
             (
-                LOWER(ci.nombre) LIKE {ph}
+                LOWER(
+                    CASE
+                    WHEN UPPER(ci.tipo_item) = 'PRODUCTO'
+                    THEN COALESCE(NULLIF(p.nombre, ''), ci.nombre)
+                    ELSE ci.nombre
+                    END
+                ) LIKE {ph}
                 OR LOWER(ci.codigo) LIKE {ph}
                 OR LOWER(COALESCE(ci.descripcion, '')) LIKE {ph}
             )
@@ -990,9 +996,15 @@ def listar_items_catalogo(filtros=None):
 
                 ci.codigo,
 
+                p.codigo AS producto_codigo,
+
                 ci.tipo_item,
 
-                ci.nombre,
+                CASE
+                    WHEN UPPER(ci.tipo_item) = 'PRODUCTO'
+                    THEN COALESCE(NULLIF(p.nombre, ''), ci.nombre)
+                    ELSE ci.nombre
+                END AS nombre,
 
                 ci.descripcion,
 
@@ -1021,7 +1033,11 @@ def listar_items_catalogo(filtros=None):
             ORDER BY
                 cl.orden,
                 ci.orden,
-                ci.nombre
+                CASE
+                    WHEN UPPER(ci.tipo_item) = 'PRODUCTO'
+                    THEN COALESCE(NULLIF(p.nombre, ''), ci.nombre)
+                    ELSE ci.nombre
+                    END
         """
 
         if is_postgres:
@@ -1150,9 +1166,15 @@ def obtener_item_catalogo(
 
                 ci.codigo,
 
+                p.codigo AS producto_codigo,
+
                 ci.tipo_item,
 
-                ci.nombre,
+                CASE
+                    WHEN UPPER(ci.tipo_item) = 'PRODUCTO'
+                    THEN COALESCE(NULLIF(p.nombre, ''), ci.nombre)
+                    ELSE ci.nombre
+                END AS nombre,
 
                 ci.descripcion,
 
@@ -1358,10 +1380,26 @@ def _validar_vinculo_producto(cursor, item, ph):
             ph
         )
 
-        if not item["nombre"]:
-            item["nombre"] = product["nombre"]
+        # El nombre del artículo PRODUCTO siempre debe
+        # corresponder al producto vinculado del inventario.
+
+        nombre_producto = str(
+            product.get("nombre") or ""
+        ).strip()
+
+        if not nombre_producto:
+
+            raise CatalogoValidationError(
+                "El producto vinculado no tiene un nombre válido."
+            )
+
+        item["nombre"] = nombre_producto
+
+        # Utilizar la fotografía del producto cuando
+        # el artículo comercial no tenga una imagen propia.
 
         if not item["imagen_url"]:
+
             item["imagen_url"] = product["imagen_url"]
 
     elif item["producto_id"] is not None:

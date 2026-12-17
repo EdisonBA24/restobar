@@ -1291,7 +1291,8 @@ window.verDetallePedido = async function (id, estado, tipo) {
         const tiposConComanda = [
             "DESAYUNOS",
             "ALMUERZOS",
-            "COMIDAS RAPIDAS"
+            "COMIDAS RAPIDAS",
+            "COMIDAS_RAPIDAS"
         ];
 
         const mostrarComanda =
@@ -2047,7 +2048,8 @@ function imprimirComanda() {
     const tiposPermitidos = [
         "DESAYUNOS",
         "ALMUERZOS",
-        "COMIDAS RAPIDAS"
+        "COMIDAS RAPIDAS",
+        "COMIDAS_RAPIDAS"
     ];
 
     const servicioNormalizado =

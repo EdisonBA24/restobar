@@ -1793,9 +1793,11 @@ function obtenerNombreCategoriaVenta(categoria) {
 
         COMIDAS_RAPIDAS: "Comidas rápidas",
 
-        LICORES: "Licores / Bebidas",
+        LICORERA: "Licorera",
 
-        BEBIDAS: "Licores / Bebidas",
+        LICORES: "Licores",
+
+        BEBIDAS: "Bebidas",
 
         LICORES_BEBIDAS: "Licores / Bebidas",
 

@@ -251,8 +251,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     inicializarEventos();
 
-    await cargarProductosDisponibles();
-
+    // Primero se cargan las líneas comerciales.
+    // Después se consultan los productos correspondientes a esa línea.
     await cargarLineas();
 
 });
@@ -506,6 +506,9 @@ async function cargarLineas() {
 
         actualizarDescripcionLinea();
 
+        // Cargar productos según la línea comercial seleccionada.
+        await cargarProductosDisponibles();
+
         await cargarDatosLinea();
 
     } catch (error) {
@@ -546,6 +549,10 @@ async function cambiarLinea() {
     state.lineaId = getLineId();
 
     actualizarDescripcionLinea();
+
+    // Actualizar productos de inventario
+    // según la línea comercial seleccionada.
+    await cargarProductosDisponibles();
 
     await cargarDatosLinea();
 
@@ -957,13 +964,77 @@ async function ejecutarAccionCategoria(event) {
 // =====================================================
 // PRODUCTOS EXISTENTES
 // =====================================================
+// =====================================================
+// TIPOS DE INVENTARIO POR LINEA COMERCIAL
+// =====================================================
+
+function obtenerTiposInventarioLineaActual() {
+
+    const linea = state.lineas.find(
+        item => Number(item.id) === Number(state.lineaId)
+    );
+
+    // Se identifica por código y nombre.
+    // Ejemplo: Licorera / Bebidas.
+    const identificador = `${linea?.codigo || ""} ${linea?.nombre || ""}`
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, " ");
+
+    const esLicoreraBebidas =
+        identificador.includes("LICOR") ||
+        identificador.includes("BEBIDA");
+
+    if (esLicoreraBebidas) {
+
+        return [
+            "LICORES",
+            "LICOR",
+            "BEBIDAS",
+            "BEBIDA",
+            "MECATO"
+        ];
+
+    }
+
+    // Desayunos, Almuerzos y Comidas Rápidas.
+    return [
+        "RECETA"
+    ];
+
+}
+
 
 async function cargarProductosDisponibles() {
 
     try {
 
+        if (!state.lineaId) {
+
+            state.productos = [];
+
+            actualizarSelectProductos();
+
+            return;
+
+        }
+
+        const tipos = obtenerTiposInventarioLineaActual();
+
+        const params = new URLSearchParams({
+            activo: "true"
+        });
+
+        // Enviar múltiples tipos al endpoint existente.
+        tipos.forEach(tipo => {
+
+            params.append("tipo", tipo);
+
+        });
+
         const response = await apiFetch(
-            "/productos/autocomplete?tipo=RECETA&activo=true"
+            `/productos/autocomplete?${params.toString()}`
         );
 
         const data = validateSuccess(response);
@@ -971,6 +1042,11 @@ async function cargarProductosDisponibles() {
         state.productos = Array.isArray(data)
             ? data
             : [];
+
+        // Actualizar opciones del selector.
+        actualizarSelectProductos(
+            state.itemActual?.producto_id || null
+        );
 
     } catch (error) {
 
@@ -980,6 +1056,8 @@ async function cargarProductosDisponibles() {
         );
 
         state.productos = [];
+
+        actualizarSelectProductos();
 
         showToast(
             "No fue posible cargar los productos del inventario.",
@@ -1035,39 +1113,30 @@ function seleccionarProducto() {
 
     if (!option?.value) return;
 
-    if (
-        !el("itemNombre").value.trim() ||
-        state.itemActual?.producto_id
-    ) {
+    const producto = state.productos.find(
+        item => Number(item.id) === Number(option.value)
+    );
 
-        el("itemNombre").value =
-            option.dataset.nombre || "";
+    if (!producto) return;
 
-    }
+    // El nombre comercial de un PRODUCTO
+    // siempre debe corresponder al inventario.
+    el("itemNombre").value = producto.nombre || "";
 
-    if (
-        !el("itemCodigo").value.trim() ||
-        state.itemActual?.producto_id
-    ) {
+    // Sincronizar el código del producto.
+    if (producto.codigo) {
 
-        el("itemCodigo").value =
-            option.dataset.codigo || "";
+        el("itemCodigo").value = producto.codigo;
 
     }
 
-    if (!el("itemImagen").value.trim()) {
+    // Utilizar la imagen del inventario
+    // cuando esté disponible.
+    if (producto.imagen_url) {
 
-        const product = state.productos.find(
-            item => Number(item.id) === Number(option.value)
-        );
+        el("itemImagen").value = producto.imagen_url;
 
-        if (product?.imagen_url) {
-
-            el("itemImagen").value = product.imagen_url;
-
-            actualizarVistaPrevia();
-
-        }
+        actualizarVistaPrevia();
 
     }
 
@@ -3007,7 +3076,8 @@ function renderProductosCategoriaMenu() {
                 </span>
 
                 <small>
-                    ${escapeHTML(producto.producto_categoria || "Sin categoría")}
+                    ${escapeHTML(producto.tipo || "Sin tipo")} ·
+                    ${escapeHTML(producto.categoria || producto.producto_categoria || "Sin categoría")}
                 </small>
 
             </div>

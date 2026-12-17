@@ -1284,12 +1284,6 @@ def listar_productos_disponibles_menu_categoria(
         else "0"
     )
 
-    true_literal = (
-        "TRUE"
-        if is_postgres
-        else "1"
-    )
-
     conn = get_connection()
 
     try:
@@ -1338,8 +1332,10 @@ def listar_productos_disponibles_menu_categoria(
 
         if not incluir_inactivos:
 
+            # productos.activo es numerico (0/1)
+            # tanto en SQL Server como en PostgreSQL.
             conditions.append(
-                f"p.activo = {true_literal}"
+                "p.activo = 1"
             )
 
         # =============================================

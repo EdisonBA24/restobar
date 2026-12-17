@@ -295,14 +295,6 @@ def get_componentes_almuerzo():
 
         query = _base_query()
 
-        is_postgres, _ = _get_db_settings()
-
-        active_literal = (
-            "TRUE"
-            if is_postgres
-            else "1"
-        )
-
         query += f"""
             WHERE
                 UPPER(p.tipo) IN (
@@ -312,7 +304,7 @@ def get_componentes_almuerzo():
                     'LICORES',
                     'LICOR'
                 )
-                AND p.activo = {active_literal}
+                AND p.activo = 1
             ORDER BY
                 p.nombre
         """

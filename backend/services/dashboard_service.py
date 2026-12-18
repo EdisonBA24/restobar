@@ -1,259 +1,547 @@
-#from database.connection import get_connection
-#from decimal import Decimal
-#from config import Config
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
-#def convertir_cantidad(cantidad, unidad):
-#    cantidad = Decimal(cantidad or 0)
-
-#    if not unidad:
-#        return cantidad
-
-#    unidad = str(unidad).lower()
-
-#    # 🔥 CORRECCIÓN: gramos → kg
-#    if unidad in ["g", "gr", "gramos"]:
-#        return cantidad / Decimal(1000)
-
-#    # kg queda igual
-#    if unidad in ["kg", "kilogramo", "kilogramos"]:
-#        return cantidad
-
-#    return cantidad
-
-
-# =============================
-# COSTO POR PRODUCTO
-# =============================
-#def calcular_costo_producto(cursor, producto_id):
-
-#    is_postgres = getattr(Config, "DB_ENGINE", "sqlserver") == "postgres"
-#    placeholder = "%s" if is_postgres else "?"
-
-#    query_insumos = f"""
-#        SELECT rd.insumo_id, rd.cantidad, u.abreviatura
-#        FROM restobar.recetas r
-#        JOIN restobar.recetas_detalle rd ON r.id = rd.receta_id
-#        JOIN restobar.productos p ON rd.insumo_id = p.id
-#        LEFT JOIN restobar.unidades_medida u ON p.unidad_id = u.id
-#        WHERE r.producto_id = {placeholder}
-#    """
-
-#    cursor.execute(query_insumos, (producto_id,))
-#    insumos = cursor.fetchall()
-
-#    costo_total = Decimal("0")
-
-#    query_precio = f"""
-#        SELECT precio
-#        FROM restobar.detalle_compras
-#        WHERE producto_id = {placeholder}
-#        ORDER BY id DESC
-#    """
-
-    # 🔥 LIMIT / TOP dinámico
-#    if is_postgres:
-#        query_precio += " LIMIT 1"
-#    else:
-#        query_precio = query_precio.replace("SELECT precio", "SELECT TOP 1 precio")
-
-#    for insumo_id, cantidad_base, unidad in insumos:
-
-#        cantidad_real = convertir_cantidad(cantidad_base, unidad)
-
-#        cursor.execute(query_precio, (insumo_id,))
-#        compra = cursor.fetchone()
-
-#        if not compra:
-#            continue
-
-#        precio = Decimal(compra[0] or 0)
-#        costo_total += cantidad_real * precio
-
-#    return costo_total
-
-
-# =============================
-# 🔥 UTILIDAD POR PRODUCTO REAL P
-# =============================
-#def get_utilidad_por_producto(cursor):
-
-#    is_postgres = getattr(Config, "DB_ENGINE", "sqlserver") == "postgres"
-
-#    fecha_condition = (
-#        "CURRENT_DATE"
-#        if is_postgres
-#        else "CAST(GETDATE() AS DATE)"
-#    )
-
-#    query = f"""
-#        SELECT
-#            p.nombre,
-#            SUM(dv.cantidad) AS cantidad,
-#            SUM(dv.precio * dv.cantidad) AS ventas
-#        FROM restobar.detalle_ventas dv
-#        INNER JOIN restobar.productos p
-#            ON p.id = dv.producto_id
-#        INNER JOIN restobar.ventas v
-#            ON v.id = dv.venta_id
-#        WHERE CAST(v.fecha AS DATE) = {fecha_condition}
-#        GROUP BY p.nombre
-#        ORDER BY ventas DESC
-#    """
-
-#    cursor.execute(query)
-
-#    rows = cursor.fetchall()
-
-#    resultado = []
-
-#    for nombre, cantidad, ventas in rows:
-
-#        resultado.append({
-#            "producto": nombre,
-#            "cantidad": int(cantidad or 0),
-#            "utilidad": float(ventas or 0)
-#        })
-
-#    return resultado
-
-
-# =============================
-# DASHBOARD
-# =============================
-#def get_dashboard():
-
-#    conn = get_connection()
-#    cursor = conn.cursor()
-
-#    try:
-
-#        is_postgres = getattr(Config, "DB_ENGINE", "sqlserver") == "postgres"
-
-#        fecha_condition = (
-#            "CURRENT_DATE"
-#            if is_postgres
-#            else "CAST(GETDATE() AS DATE)"
-#        )
-
-#        cursor.execute(f"""
-#            SELECT
-#                total,
-#                utilidad
-#            FROM restobar.ventas
-#            WHERE CAST(fecha AS DATE) = {fecha_condition}
-#        """)
-
-#        ventas = cursor.fetchall()
-
-#        total_ventas = Decimal("0")
-#        utilidad_total = Decimal("0")
-
-#        for total, utilidad in ventas:
-
-#            total_ventas += Decimal(total or 0)
-#            utilidad_total += Decimal(utilidad or 0)
-
-#        top = get_utilidad_por_producto(cursor)
-
-#        return {
-#            "ventas_dia": float(round(total_ventas, 2)),
-#            "utilidad_dia": float(round(utilidad_total, 2)),
-#            "top_productos": top[:5]
-#        }
-
-#    except Exception as e:
-#        print("❌ ERROR DASHBOARD:", e)
-#        raise e
-
-#    finally:
-#        conn.close()
-
-from database.connection import get_connection
-from decimal import Decimal
 from config import Config
-from database.db_objects import DETALLE_VENTAS, PRODUCTOS, VENTAS
+from database.connection import get_connection
+
+from database.db_objects import (
+    PEDIDOS,
+    DETALLE_PEDIDOS,
+    DETALLE_PEDIDO_CATALOGO_SNAPSHOT,
+    PRODUCTOS,
+    VENTAS
+)
 
 
-# =============================
-# TOP PRODUCTOS VENDIDOS
-# =============================
-def get_top_productos(cursor):
+# =====================================================
+# LINEAS COMERCIALES DEL DASHBOARD
+# =====================================================
 
-    is_postgres = getattr(Config, "DB_ENGINE", "sqlserver") == "postgres"
+LINEAS_DASHBOARD = {
 
-    fecha_condition = (
-        "CURRENT_DATE"
-        if is_postgres
-        else "CAST(GETDATE() AS DATE)"
+    "DESAYUNOS": "Desayunos",
+
+    "ALMUERZOS": "Almuerzos",
+
+    "COMIDAS_RAPIDAS": "Comidas rápidas",
+
+    "LICORERA": "Licorera / Bebidas"
+
+}
+
+
+# =====================================================
+# FECHA OPERATIVA
+# =====================================================
+
+def obtener_fecha_actual():
+
+    return datetime.now(
+        ZoneInfo("America/Bogota")
+    ).date()
+
+
+# =====================================================
+# CONVERSIONES
+# =====================================================
+
+def convertir_float(valor):
+
+    try:
+
+        return float(valor or 0)
+
+    except (TypeError, ValueError):
+
+        return 0.0
+
+
+def convertir_int(valor):
+
+    try:
+
+        return int(valor or 0)
+
+    except (TypeError, ValueError):
+
+        return 0
+
+
+# =====================================================
+# INDICADORES DE PEDIDOS
+# =====================================================
+
+def obtener_indicadores_pedidos(
+    cursor,
+    placeholder,
+    fecha
+):
+
+    cursor.execute(
+
+        f"""
+        SELECT
+
+            COUNT(*) AS total_pedidos,
+
+            COALESCE(
+                SUM(
+                    CASE
+                        WHEN LOWER(COALESCE(estado, '')) = 'facturado'
+                        THEN 1
+                        ELSE 0
+                    END
+                ), 0
+            ) AS pedidos_facturados,
+
+            COALESCE(
+                SUM(
+                    CASE
+                        WHEN LOWER(COALESCE(estado, '')) = 'pendiente'
+                        THEN 1
+                        ELSE 0
+                    END
+                ), 0
+            ) AS pedidos_pendientes,
+
+            COALESCE(
+                SUM(
+                    CASE
+                        WHEN LOWER(COALESCE(estado, '')) = 'pendiente'
+                        THEN COALESCE(total, 0)
+                        ELSE 0
+                    END
+                ), 0
+            ) AS valor_pendiente
+
+        FROM {PEDIDOS}
+
+        WHERE CAST(fecha AS DATE) = {placeholder}
+
+        """,
+
+        (fecha,)
+
     )
 
-    query = f"""
+    row = cursor.fetchone() or (0, 0, 0, 0)
+
+    return {
+
+        "pedidos_dia": convertir_int(row[0]),
+
+        "pedidos_facturados": convertir_int(row[1]),
+
+        "pedidos_pendientes": convertir_int(row[2]),
+
+        "valor_pendiente": convertir_float(row[3])
+
+    }
+
+
+# =====================================================
+# INDICADORES DE VENTAS
+# =====================================================
+
+def obtener_indicadores_ventas(
+    cursor,
+    placeholder,
+    fecha
+):
+
+    cursor.execute(
+
+        f"""
         SELECT
-            p.nombre,
-            SUM(dv.cantidad) AS cantidad,
-            SUM(dv.cantidad * dv.precio) AS ventas
-        FROM {DETALLE_VENTAS} dv
-        INNER JOIN {PRODUCTOS} p
-            ON p.id = dv.producto_id
-        INNER JOIN {VENTAS} v
-            ON v.id = dv.venta_id
-        WHERE CAST(v.fecha AS DATE) = {fecha_condition}
-        GROUP BY p.nombre
-        ORDER BY ventas DESC
+
+            COUNT(*) AS cantidad_ventas,
+
+            COALESCE(SUM(total), 0) AS ventas_dia
+
+        FROM {VENTAS}
+
+        WHERE CAST(fecha AS DATE) = {placeholder}
+
+        """,
+
+        (fecha,)
+
+    )
+
+    row = cursor.fetchone() or (0, 0)
+
+    return {
+
+        "cantidad_ventas": convertir_int(row[0]),
+
+        "ventas_dia": convertir_float(row[1])
+
+    }
+
+
+# =====================================================
+# TOP 10 POR LINEA COMERCIAL
+# =====================================================
+
+def obtener_top_10_por_linea(
+    cursor,
+    placeholder,
+    fecha
+):
+
+    top_por_linea = {
+
+        codigo: []
+
+        for codigo in LINEAS_DASHBOARD
+
+    }
+
+    # -------------------------------------------------
+    # IDENTIFICAR LINEA COMERCIAL
+    # -------------------------------------------------
+
+    linea_expr = """
+        UPPER(
+            COALESCE(
+                NULLIF(s.linea_codigo, ''),
+                NULLIF(p.categoria, ''),
+                ''
+            )
+        )
     """
 
-    cursor.execute(query)
+    # -------------------------------------------------
+    # NOMBRE DEL PRODUCTO, MENU O COMBO
+    # -------------------------------------------------
 
-    resultado = []
+    nombre_expr = """
+        COALESCE(
+            NULLIF(s.nombre_item, ''),
+            NULLIF(pr.nombre, ''),
+            NULLIF(dp.tipo_item, ''),
+            'Artículo'
+        )
+    """
 
-    for nombre, cantidad, ventas in cursor.fetchall():
+    # -------------------------------------------------
+    # TIPO DE ARTICULO COMERCIAL
+    # -------------------------------------------------
 
-        resultado.append({
-            "producto": nombre,
-            "cantidad": int(cantidad or 0),
-            "ventas": float(ventas or 0)
-        })
+    tipo_expr = """
+        UPPER(
+            COALESCE(
+                NULLIF(s.tipo_item_catalogo, ''),
+                NULLIF(dp.tipo_item, ''),
+                'PRODUCTO'
+            )
+        )
+    """
 
-    return resultado
+    codigos = list(
+        LINEAS_DASHBOARD.keys()
+    )
+
+    placeholders_lineas = ", ".join(
+        [placeholder] * len(codigos)
+    )
+
+    # -------------------------------------------------
+    # CONSULTA DE PEDIDOS
+    # -------------------------------------------------
+
+    cursor.execute(
+
+        f"""
+        SELECT
+
+            {linea_expr} AS linea_codigo,
+
+            {nombre_expr} AS item,
+
+            {tipo_expr} AS tipo_item,
+
+            s.catalogo_item_id,
+
+            dp.producto_id,
+
+            COALESCE(
+                SUM(dp.cantidad), 0
+            ) AS cantidad,
+
+            COUNT(DISTINCT p.id) AS pedidos,
+
+            COALESCE(
+                SUM(dp.cantidad * dp.precio), 0
+            ) AS valor_pedido
+
+        FROM {PEDIDOS} p
+
+        INNER JOIN {DETALLE_PEDIDOS} dp
+
+            ON dp.pedido_id = p.id
+
+        LEFT JOIN {DETALLE_PEDIDO_CATALOGO_SNAPSHOT} s
+
+            ON s.detalle_pedido_id = dp.id
+
+        LEFT JOIN {PRODUCTOS} pr
+
+            ON pr.id = dp.producto_id
+
+        WHERE CAST(p.fecha AS DATE) = {placeholder}
+
+            AND {linea_expr} IN (
+                {placeholders_lineas}
+            )
+
+        GROUP BY
+
+            {linea_expr},
+
+            {nombre_expr},
+
+            {tipo_expr},
+
+            s.catalogo_item_id,
+
+            dp.producto_id
+
+        ORDER BY
+
+            cantidad DESC,
+
+            pedidos DESC,
+
+            valor_pedido DESC
+
+        """,
+
+        tuple([fecha] + codigos)
+
+    )
+
+    top_global = []
+
+    for row in cursor.fetchall():
+
+        (
+            linea_codigo,
+            nombre,
+            tipo_item,
+            catalogo_item_id,
+            producto_id,
+            cantidad,
+            cantidad_pedidos,
+            valor_pedido
+
+        ) = row
+
+        codigo = str(
+            linea_codigo or ""
+        ).strip().upper()
+
+        if codigo not in top_por_linea:
+
+            continue
+
+        item = {
+
+            "producto": str(
+                nombre or "Artículo"
+            ),
+
+            "tipo_item": str(
+                tipo_item or "PRODUCTO"
+            ).upper(),
+
+            "cantidad": convertir_float(
+                cantidad
+            ),
+
+            "pedidos": convertir_int(
+                cantidad_pedidos
+            ),
+
+            "valor_pedido": convertir_float(
+                valor_pedido
+            ),
+
+            "catalogo_item_id": catalogo_item_id,
+
+            "producto_id": producto_id
+
+        }
+
+        top_por_linea[codigo].append(item)
+
+        top_global.append(item)
+
+    # -------------------------------------------------
+    # MAXIMO 10 POR LINEA
+    # -------------------------------------------------
+
+    for codigo in top_por_linea:
+
+        top_por_linea[codigo] = (
+            top_por_linea[codigo][:10]
+        )
+
+    # -------------------------------------------------
+    # TOP GENERAL COMPATIBLE CON VERSION ANTERIOR
+    # -------------------------------------------------
+
+    top_global.sort(
+
+        key=lambda item: (
+
+            item["cantidad"],
+
+            item["pedidos"],
+
+            item["valor_pedido"]
+
+        ),
+
+        reverse=True
+
+    )
+
+    return top_por_linea, top_global[:10]
 
 
-# =============================
-# DASHBOARD
-# =============================
+# =====================================================
+# DASHBOARD PRINCIPAL
+# =====================================================
+
 def get_dashboard():
 
     conn = get_connection()
+
     cursor = conn.cursor()
 
     try:
 
-        is_postgres = getattr(Config, "DB_ENGINE", "sqlserver") == "postgres"
-
-        fecha_condition = (
-            "CURRENT_DATE"
-            if is_postgres
-            else "CAST(GETDATE() AS DATE)"
+        is_postgres = (
+            str(
+                getattr(
+                    Config,
+                    "DB_ENGINE",
+                    "sqlserver"
+                )
+            ).strip().lower() == "postgres"
         )
 
-        cursor.execute(f"""
-            SELECT
-                COUNT(*),
-                COALESCE(SUM(total), 0)
-            FROM {VENTAS} 
-            WHERE CAST(fecha AS DATE) = {fecha_condition}
-        """)
+        placeholder = (
+            "%s" if is_postgres else "?"
+        )
 
-        cantidad_ventas, ventas_dia = cursor.fetchone()
+        # Usar hora de Colombia durante las consultas
+        # de fecha del dashboard en PostgreSQL.
+        if is_postgres:
+
+            cursor.execute(
+                "SET TIME ZONE 'America/Bogota'"
+            )
+
+        fecha = obtener_fecha_actual()
+
+        # =============================================
+        # PEDIDOS
+        # =============================================
+
+        pedidos = obtener_indicadores_pedidos(
+
+            cursor,
+
+            placeholder,
+
+            fecha
+
+        )
+
+        # =============================================
+        # VENTAS
+        # =============================================
+
+        ventas = obtener_indicadores_ventas(
+
+            cursor,
+
+            placeholder,
+
+            fecha
+
+        )
+
+        # =============================================
+        # TOP 10
+        # =============================================
+
+        top_por_linea, top_global = (
+            obtener_top_10_por_linea(
+
+                cursor,
+
+                placeholder,
+
+                fecha
+
+            )
+        )
+
+        # =============================================
+        # PORCENTAJE DE FACTURACION
+        # =============================================
+
+        total_pedidos = pedidos["pedidos_dia"]
+
+        facturados = pedidos["pedidos_facturados"]
+
+        porcentaje = (
+
+            round(
+                (facturados / total_pedidos) * 100,
+                1
+            )
+
+            if total_pedidos
+
+            else 0
+
+        )
+
+        # =============================================
+        # RESPUESTA
+        # =============================================
 
         return {
-            "ventas_dia": float(Decimal(ventas_dia or 0)),
-            "cantidad_ventas": int(cantidad_ventas or 0),
-            "top_productos": get_top_productos(cursor)[:5]
+
+            "fecha": fecha.isoformat(),
+
+            **pedidos,
+
+            **ventas,
+
+            "porcentaje_facturacion": porcentaje,
+
+            "top_por_linea": top_por_linea,
+
+            # Compatibilidad con versiones anteriores.
+
+            "top_productos": top_global
+
         }
 
     except Exception as e:
-        print("❌ ERROR DASHBOARD:", e)
-        raise e
+
+        print(
+            "ERROR DASHBOARD:",
+            e
+        )
+
+        raise
 
     finally:
+
         conn.close()
